@@ -1,0 +1,9 @@
+node_modules/
+dist/
+yantu-portable/
+*.zip
+*.tmp
+.newdata/
+.env
+.DS_Store
+Thumbs.db

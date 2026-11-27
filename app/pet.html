@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>研途桌面宠物</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      --bg: #eef0ff; --primary: #4f46e5; --soft: #ffffff; --text: #1e2433; --muted: #6f7689;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; color: var(--text);
+      background: transparent; overflow: hidden; user-select: none;
+    }
+    body[data-theme="teal-light"] { --bg: #e2f4f1; --primary: #0f8b83; --soft: #ffffff; --text: #19332f; --muted: #5b7872; }
+    body[data-theme="amber-light"] { --bg: #fdf0dc; --primary: #b66a1b; --soft: #ffffff; --text: #382b1b; --muted: #7c6a52; }
+    body[data-theme="rose-light"] { --bg: #fae6f0; --primary: #b93c73; --soft: #ffffff; --text: #38222d; --muted: #7d5d6c; }
+    body[data-theme="midnight-dark"] { --bg: #2c3157; --primary: #8b93ff; --soft: #2c3157; --text: #e8ecf6; --muted: #a4adc2; }
+    body[data-theme="forest-dark"] { --bg: #223f34; --primary: #57c9a0; --soft: #223f34; --text: #e3f0e9; --muted: #9ab5a7; }
+    #window {
+      width: 100vw; height: 100vh; padding: 10px 12px 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      -webkit-app-region: drag;
+      background: transparent;
+    }
+    .bubble {
+      position: relative; max-width: 216px; padding: 7px 12px; border-radius: 14px;
+      background: var(--soft); color: var(--text); font-size: 11px; line-height: 1.45; text-align: center;
+      box-shadow: 0 5px 16px rgba(20, 28, 60, .13);
+    }
+    .bubble::after {
+      content: ""; position: absolute; left: 50%; bottom: -4px; width: 9px; height: 9px;
+      transform: translateX(-50%) rotate(45deg); background: var(--soft); border-radius: 2px;
+    }
+    .pet { width: 148px; height: 148px; overflow: visible; }
+    .pet svg { width: 100%; height: 100%; overflow: visible; }
+    .sheep-bob { animation: sheepBob 3.2s ease-in-out infinite; transform-box: view-box; transform-origin: 80px 138px; }
+    .sheep-tail { animation: sheepTail 2.1s ease-in-out infinite; transform-box: view-box; transform-origin: 122px 96px; }
+    .sheep-ear-l { animation: sheepEarL 2.9s ease-in-out infinite; transform-box: view-box; transform-origin: 60px 80px; }
+    .sheep-ear-r { animation: sheepEarR 2.9s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 80px; }
+    .sheep-eyes { animation: sheepBlink 4.8s ease-in-out infinite; transform-box: view-box; transform-origin: 80px 87px; }
+    .sheep-spark { animation: sheepSpark 1.8s ease-in-out infinite; transform-box: view-box; transform-origin: 114px 62px; }
+    @keyframes sheepBob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4px) rotate(1deg); } }
+    @keyframes sheepTail { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
+    @keyframes sheepEarL { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(-9deg); } 70% { transform: rotate(3deg); } }
+    @keyframes sheepEarR { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(9deg); } 70% { transform: rotate(-3deg); } }
+    @keyframes sheepBlink { 0%, 88%, 92%, 100% { transform: scaleY(1); } 90% { transform: scaleY(.12); } }
+    @keyframes sheepSpark { 0%, 100% { opacity: .65; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.12); } }
+    .status { display: flex; gap: 6px; align-items: center; font-size: 11px; text-shadow: 0 1px 3px rgba(255,255,255,.35); }
+    .status strong { font-size: 12px; }
+    .status span { color: var(--muted); }
+    .progress { width: 132px; height: 5px; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden; }
+    .progress i { display: block; height: 100%; background: var(--primary); border-radius: 999px; transition: width .3s; }
+    .substatus { display: flex; gap: 10px; font-size: 10px; color: var(--muted); }
+    .tasks { display: flex; flex-direction: column; gap: 3px; }
+    .task-row {
+      display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 999px;
+      background: var(--soft); box-shadow: 0 2px 8px rgba(20,28,60,.08); font-size: 10px; min-width: 172px;
+    }
+    .task-row span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-row em { font-style: normal; color: var(--muted); opacity: .8; margin-left: 5px; font-size: 9px; }
+    .task-row button {
+      -webkit-app-region: no-drag; border: 0; border-radius: 999px; padding: 2px 7px;
+      background: var(--primary); color: #fff; font-size: 9px; cursor: pointer;
+    }
+    .task-row button.done { background: rgba(127,127,127,.25); color: var(--muted); }
+    .task-row button:disabled { background: rgba(127,127,127,.18); color: var(--muted); cursor: not-allowed; }
+    .dock { -webkit-app-region: no-drag; display: flex; gap: 4px; flex-wrap: nowrap; }
+    .pill {
+      border: 0; border-radius: 999px; padding: 5px 9px; font-size: 10px; cursor: pointer; white-space: nowrap;
+      background: var(--soft); color: var(--text); box-shadow: 0 3px 10px rgba(20,28,60,.12);
+    }
+    .pill.primary { background: var(--primary); color: #fff; }
+    .pill.small { padding: 5px 7px; }
+    body.compact .status, body.compact .progress, body.compact .substatus, body.compact .tasks { display: none; }
+  </style>
+</head>
+<body>
+  <div id="window">
+    <div class="bubble" id="bubble">咩～今天也陪我一起出发吧。</div>
+    <div class="pet" id="pet"></div>
+    <div class="status"><strong id="name">小研</strong><span id="level">Lv.1 · 安静等待</span></div>
+    <div class="progress"><i id="expbar" style="width:0%"></i></div>
+    <div class="substatus"><span id="stage">小羊羔</span><span id="next">今日待办待更新</span></div>
+    <div class="tasks" id="tasks"></div>
+    <div class="dock">
+      <button class="pill primary" id="feed" title="投喂 +12">投喂</button>
+      <button class="pill" id="play" title="陪伴 +8">陪伴</button>
+      <button class="pill small" id="compact" title="隐藏或显示小羊下方的文字">隐藏</button>
+      <button class="pill small" id="home" title="回到主界面">主界面</button>
+      <button class="pill small" id="minimize" title="收起宠物窗口">收起</button>
+    </div>
+  </div>
+  <script src="pet-preload.js"></script>
+  <script>
+    var current = null
+    function svg(state) {
+      var happy = state.mood !== '有点孤单'
+      var scaleMap = { lamb: 0.9, baby: 0.95, student: 1, scholar: 1.04, master: 1.08 }
+      var scale = scaleMap[state.stageKey] || 1
+      var eyes = happy
+        ? '<g class="sheep-eyes"><ellipse cx="70" cy="87" rx="3.6" ry="4.6" fill="#3c3a45"/><ellipse cx="90" cy="87" rx="3.6" ry="4.6" fill="#3c3a45"/><circle cx="71.3" cy="85.3" r="1.15" fill="#fff"/><circle cx="91.3" cy="85.3" r="1.15" fill="#fff"/></g>'
+        : '<g class="sheep-eyes"><path d="M65 88q5-5 10 0M85 88q5-5 10 0" stroke="#3c3a45" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>'
+      var mouth = happy
+        ? '<path d="M74 104q6 7 12 0" stroke="#8a655c" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M78 107q2 4 5 0" fill="#e79fa4" opacity=".85"/>'
+        : '<path d="M77 105h6" stroke="#8a655c" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+      var extra = ''
+      if (state.stageKey === 'lamb') extra += '<path class="sheep-spark" d="M114 54l2.2 5.2 5.7.5-4.4 3.7 1.4 5.5-4.9-3-4.9 3 1.4-5.5-4.4-3.7 5.7-.5z" fill="#ffd166"/>'
+      if (['student', 'scholar', 'master'].indexOf(state.stageKey) >= 0) {
+        extra += '<g><path d="M52 47l28-13 28 13-28 12z" fill="var(--primary)"/><path d="M63 52q17 12 34 0v7q-17 11-34 0z" fill="var(--primary)" opacity=".72"/><path d="M108 47v17" stroke="var(--primary)" stroke-width="2"/><circle cx="108" cy="66" r="3" fill="var(--primary)"/></g>'
+      }
+      if (['scholar', 'master'].indexOf(state.stageKey) >= 0) {
+        extra += '<g fill="none" stroke="#74809a" stroke-width="2.2"><circle cx="69" cy="87" r="9"/><circle cx="91" cy="87" r="9"/><path d="M78 87h4"/></g>'
+      }
+      if (state.stageKey === 'master') extra += '<path d="M62 38l5-14 9 9 4-16 4 16 9-9 5 14z" fill="#f3c65b" stroke="#d6a53c" stroke-width="1.4"/><circle cx="80" cy="28" r="2.3" fill="#fff4c2"/>'
+      return [
+        '<svg viewBox="0 0 160 160" aria-label="白色小绵羊">',
+        '<ellipse cx="80" cy="143" rx="36" ry="6" fill="rgba(60,70,100,.12)"/>',
+        '<g transform="translate(80 82) scale(' + scale + ') translate(-80 -82)">',
+        '<g class="sheep-bob">',
+        '<g class="sheep-tail"><circle cx="124" cy="94" r="12" fill="#fff" stroke="#e6e9f2" stroke-width="1.5"/><circle cx="132" cy="86" r="8" fill="#fff" stroke="#e6e9f2" stroke-width="1.5"/></g>',
+        '<g><rect x="55" y="108" width="11" height="29" rx="5.5" fill="#e6cdb0"/><rect x="70" y="112" width="11" height="25" rx="5.5" fill="#f0dcc3"/><rect x="94" y="112" width="11" height="25" rx="5.5" fill="#f0dcc3"/><rect x="108" y="108" width="11" height="29" rx="5.5" fill="#e6cdb0"/><path d="M55 134h11M70 136h11M94 136h11M108 134h11" stroke="#a8876c" stroke-width="5" stroke-linecap="round"/></g>',
+        '<g fill="#fff" stroke="#e6e9f2" stroke-width="1.6"><ellipse cx="80" cy="84" rx="43" ry="39" stroke="none"/><circle cx="43" cy="78" r="16"/><circle cx="50" cy="58" r="18"/><circle cx="68" cy="45" r="20"/><circle cx="90" cy="45" r="20"/><circle cx="108" cy="58" r="18"/><circle cx="117" cy="78" r="17"/><circle cx="119" cy="98" r="16"/><circle cx="106" cy="112" r="17"/><circle cx="88" cy="118" r="18"/><circle cx="68" cy="116" r="18"/><circle cx="50" cy="106" r="18"/><circle cx="40" cy="92" r="16"/></g>',
+        '<g class="sheep-ear-l"><ellipse cx="52" cy="81" rx="13" ry="8" transform="rotate(-24 52 81)" fill="#f7e1c7" stroke="#e6c9ad" stroke-width="1.5"/><ellipse cx="53" cy="81" rx="7" ry="4" transform="rotate(-24 53 81)" fill="#f2bfc0" opacity=".85"/></g>',
+        '<g class="sheep-ear-r"><ellipse cx="108" cy="81" rx="13" ry="8" transform="rotate(24 108 81)" fill="#f7e1c7" stroke="#e6c9ad" stroke-width="1.5"/><ellipse cx="107" cy="81" rx="7" ry="4" transform="rotate(24 107 81)" fill="#f2bfc0" opacity=".85"/></g>',
+        '<ellipse cx="80" cy="86" rx="26" ry="30" fill="#f7e1c7" stroke="#e6c9ad" stroke-width="1.5"/>',
+        '<g fill="#fff" stroke="#e6e9f2" stroke-width="1.4"><circle cx="69" cy="60" r="11"/><circle cx="80" cy="54" r="12"/><circle cx="91" cy="60" r="11"/></g>',
+        eyes,
+        '<ellipse cx="62" cy="99" rx="5.5" ry="3.2" fill="#eda5a6" opacity=".55"/><ellipse cx="98" cy="99" rx="5.5" ry="3.2" fill="#eda5a6" opacity=".55"/>',
+        '<path d="M76 97q4-3 8 0-4 4-8 0z" fill="#d79a9a"/>',
+        mouth,
+        extra,
+        '</g></g></svg>'
+      ].join('')
+    }
+    function render(state) {
+      if (!state) return
+      current = state
+      document.body.dataset.theme = state.theme || 'indigo-light'
+      document.body.classList.toggle('compact', !!state.compact)
+      document.getElementById('compact').textContent = state.compact ? '显示' : '隐藏'
+      document.body.style.setProperty('--primary', state.themePrimary || '#4f46e5')
+      document.body.style.setProperty('--soft', state.themeSoft || '#ffffff')
+      document.getElementById('name').textContent = state.name || '小研'
+      document.getElementById('level').textContent = 'Lv.' + state.level + ' · ' + state.mood
+      document.getElementById('stage').textContent = state.stage || '小羊羔'
+      document.getElementById('next').textContent = state.next || ''
+      document.getElementById('bubble').textContent = state.message || ''
+      document.getElementById('expbar').style.width = Math.round((state.progress || 0) * 100) + '%'
+      document.getElementById('pet').innerHTML = svg(state)
+      var list = (state.reminders || []).slice(0, 3)
+      document.getElementById('tasks').innerHTML = list.map(function(r) {
+        var usable = !!r.done || !!r.available
+        return '<div class="task-row"><span>' + r.time + ' ' + r.label + (r.done ? '' : '<em>' + (r.hint || '') + '</em>') + '</span><button class="' + (r.done ? 'done' : '') + '" data-check="' + r.id + '" data-available="' + (usable ? '1' : '0') + '"' + (usable ? '' : ' disabled') + '>' + (r.done ? '已打卡' : '打卡') + '</button></div>'
+      }).join('')
+    }
+    window.petBridge.onState(render)
+    window.petBridge.onMessage(function(payload) {
+      var bubble = document.getElementById('bubble')
+      if (bubble && payload && payload.body) bubble.textContent = payload.body
+    })
+    document.getElementById('feed').addEventListener('click', function() { window.petBridge.action({ type: 'feed' }) })
+    document.getElementById('play').addEventListener('click', function() { window.petBridge.action({ type: 'play' }) })
+    document.getElementById('compact').addEventListener('click', function() { window.petBridge.action({ type: 'compact' }) })
+    document.getElementById('minimize').addEventListener('click', function() { window.petBridge.close() })
+    document.getElementById('home').addEventListener('click', function() { window.petBridge.focus() })
+    document.getElementById('tasks').addEventListener('click', function(e) {
+      var id = e.target.getAttribute('data-check')
+      if (id && e.target.getAttribute('data-available') !== '0') window.petBridge.action({ type: 'checkin', id: id })
+    })
+  </script>
+</body>
+</html>

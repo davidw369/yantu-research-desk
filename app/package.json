@@ -1,0 +1,30 @@
+{
+  "name": "yantu-local",
+  "version": "1.0.0",
+  "description": "研途 · 本地科研助理桌面版",
+  "main": "main.js",
+  "author": "研途",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.yantu.researchdesk",
+    "productName": "研途",
+    "files": ["main.js", "preload.js", "index.html", "styles.css", "renderer.js", "pet.html", "pet-preload.js", "impact_factor_jcr.tsv.gz"],
+    "win": {
+      "target": ["nsis"],
+      "artifactName": "研途安装程序-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
